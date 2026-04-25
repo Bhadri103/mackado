@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Fullscreen Image Banner</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: Arial, sans-serif;
+        overflow-x: hidden;
+      }
+
+      body.loading {
+        overflow: hidden;
+        position: fixed;
+        width: 100%;
+        height: 100%;
+      }
+
+      /* Fullscreen Image Styles */
+      .fullscreen-image {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        z-index: 99999;
+        background: linear-gradient(
+          135deg,
+          #113023 0%,
+          #000000 50%,
+          #000000 100%
+        );
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: opacity 0.8s ease-out, visibility 0.8s ease-out;
+        overflow: hidden;
+      }
+
+      .banner-content {
+        width: 95%;
+        max-width: 1400px;
+        height: 90%;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 40px;
+        align-items: center;
+        color: white;
+        position: relative;
+        padding: 20px;
+      }
+
+      .left-section {
+        display: flex;
+        flex-direction: column;
+        gap: 30px;
+      }
+
+      .main-title {
+        font-size: clamp(2rem, 5vw, 3.5rem);
+        font-weight: bold;
+        line-height: 1.1;
+        margin-bottom: 20px;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+      }
+
+      .main-title .highlight {
+        color: #00ff88;
+        text-shadow: 0 0 20px rgba(82, 183, 136, 0.3);
+      }
+
+      .subtitle {
+        font-size: clamp(1rem, 2.5vw, 1.4rem);
+        color: #e0e0e0;
+        margin-bottom: 30px;
+        line-height: 1.4;
+      }
+
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        gap: 15px;
+        margin: 30px 0;
+      }
+
+      .stat-item {
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(82, 183, 136, 0.4);
+        border-radius: 12px;
+        padding: 15px 10px;
+        text-align: center;
+        backdrop-filter: blur(10px);
+        transition: transform 0.3s ease, background 0.3s ease;
+      }
+
+      .stat-item:hover {
+        transform: translateY(-5px);
+        background: rgba(82, 183, 136, 0.15);
+      }
+
+      .stat-number {
+        font-size: clamp(1.5rem, 4vw, 2.5rem);
+        font-weight: bold;
+        color: #52b788;
+        display: block;
+      }
+
+      .stat-label {
+        font-size: clamp(0.7rem, 2vw, 0.9rem);
+        color: #e0e0e0;
+        margin-top: 5px;
+      }
+
+      .right-section {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        height: 100%;
+        justify-content: center;
+      }
+
+      .features-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 15px;
+        margin-bottom: 30px;
+      }
+
+      .feature-item {
+        background: rgba(255, 255, 255, 0.08);
+        border-left: 4px solid #52b788;
+        padding: 15px 20px;
+        border-radius: 8px;
+        backdrop-filter: blur(5px);
+        transition: all 0.3s ease;
+      }
+
+      .feature-item:hover {
+        background: rgba(82, 183, 136, 0.15);
+        transform: translateX(5px);
+      }
+
+      .feature-title {
+        font-size: clamp(0.9rem, 2.2vw, 1.1rem);
+        font-weight: bold;
+        color: #52b788;
+        margin-bottom: 5px;
+      }
+
+      .feature-desc {
+        font-size: clamp(0.75rem, 2vw, 0.9rem);
+        color: #e0e0e0;
+        line-height: 1.3;
+      }
+
+      .additional-features {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+        gap: 12px;
+        margin-top: 20px;
+      }
+
+      .mini-feature {
+        background: rgba(82, 183, 136, 0.15);
+        padding: 12px 8px;
+        border-radius: 6px;
+        text-align: center;
+        font-size: clamp(0.7rem, 1.8vw, 0.85rem);
+        font-weight: 600;
+        color: #52b788;
+        border: 1px solid rgba(82, 183, 136, 0.3);
+        transition: all 0.3s ease;
+      }
+
+      .mini-feature:hover {
+        background: rgba(82, 183, 136, 0.25);
+        transform: scale(1.05);
+      }
+
+      .decorative-elements {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: -1;
+      }
+
+      .circle {
+        position: absolute;
+        border-radius: 50%;
+        background: radial-gradient(
+          circle,
+          rgba(82, 183, 136, 0.1) 0%,
+          transparent 70%
+        );
+      }
+
+      .circle-1 {
+        width: 300px;
+        height: 300px;
+        top: -150px;
+        right: -150px;
+      }
+
+      .circle-2 {
+        width: 200px;
+        height: 200px;
+        bottom: -100px;
+        left: -100px;
+      }
+
+      .loading-indicator {
+        position: absolute;
+        bottom: 30px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        color: #52b788;
+        font-size: clamp(0.75rem, 2vw, 0.9rem);
+      }
+
+      .progress-bar {
+        width: clamp(150px, 30vw, 200px);
+        height: 3px;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 3px;
+        overflow: hidden;
+      }
+
+      .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #52b788, #2d6a4f);
+        border-radius: 3px;
+        animation: fillProgress 2s ease-out forwards;
+      }
+
+      @keyframes fillProgress {
+        0% {
+          width: 0%;
+        }
+        100% {
+          width: 100%;
+        }
+      }
+
+      /* Large Desktop (1440px and above) */
+      @media (min-width: 1440px) {
+        .banner-content {
+          max-width: 1600px;
+          gap: 60px;
+        }
+        
+        .main-title {
+          font-size: 4rem;
+        }
+        
+        .subtitle {
+          font-size: 1.6rem;
+        }
+      }
+
+      /* Desktop (1024px to 1439px) */
+      @media (max-width: 1439px) and (min-width: 1024px) {
+        .banner-content {
+          gap: 40px;
+          padding: 20px;
+        }
+        
+        .stats-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      /* Tablet Landscape (768px to 1023px) */
+      @media (max-width: 1023px) and (min-width: 768px) {
+        .banner-content {
+          grid-template-columns: 1fr;
+          gap: 30px;
+          height: 95%;
+          overflow-y: auto;
+          padding: 15px;
+        }
+
+        .left-section {
+          gap: 20px;
+          text-align: center;
+        }
+
+        .stats-grid {
+          grid-template-columns: repeat(4, 1fr);
+          gap: 10px;
+        }
+
+        .additional-features {
+          grid-template-columns: repeat(2, 1fr);
+        }
+
+        .circle-1 {
+          width: 200px;
+          height: 200px;
+          top: -100px;
+          right: -100px;
+        }
+
+        .circle-2 {
+          width: 150px;
+          height: 150px;
+          bottom: -75px;
+          left: -75px;
+        }
+      }
+
+      /* Mobile Landscape (576px to 767px) */
+      @media (max-width: 767px) and (min-width: 576px) and (orientation: landscape) {
+        .banner-content {
+          grid-template-columns: 1fr 1fr;
+          gap: 20px;
+          height: 95%;
+          overflow-y: auto;
+          padding: 10px;
+        }
+
+        .left-section {
+          gap: 15px;
+        }
+
+        .stats-grid {
+          grid-template-columns: repeat(2, 1fr);
+          gap: 8px;
+          margin: 15px 0;
+        }
+
+        .stat-item {
+          padding: 10px 8px;
+        }
+
+        .features-grid {
+          gap: 10px;
+          margin-bottom: 15px;
+        }
+
+        .feature-item {
+          padding: 12px 15px;
+        }
+
+        .additional-features {
+          grid-template-columns: repeat(2, 1fr);
+          gap: 8px;
+        }
+      }
+
+      /* Mobile Portrait (480px to 767px) */
+      @media (max-width: 767px) and (min-width: 481px) and (orientation: portrait) {
+        .banner-content {
+          grid-template-columns: 1fr;
+          gap: 20px;
+          height: 95%;
+          overflow-y: auto;
+          padding: 15px 10px;
+        }
+
+        .left-section {
+          gap: 20px;
+          text-align: center;
+        }
+
+        .stats-grid {
+          grid-template-columns: repeat(2, 1fr);
+          gap: 12px;
+          margin: 20px 0;
+        }
+
+        .additional-features {
+          grid-template-columns: 1fr;
+          gap: 10px;
+        }
+
+        .loading-indicator {
+          bottom: 20px;
+          flex-direction: column;
+          gap: 10px;
+        }
+      }
+
+      /* Small Mobile (320px to 480px) */
+      @media (max-width: 480px) {
+        .banner-content {
+          grid-template-columns: 1fr;
+          gap: 15px;
+          height: 95%;
+          overflow-y: auto;
+          padding: 10px 8px;
+          width: 98%;
+        }
+
+        .left-section {
+          gap: 15px;
+          text-align: center;
+        }
+
+        .main-title {
+          font-size: 1.8rem;
+          margin-bottom: 15px;
+        }
+
+        .subtitle {
+          font-size: 0.9rem;
+          margin-bottom: 20px;
+        }
+
+        .stats-grid {
+          grid-template-columns: repeat(2, 1fr);
+          gap: 8px;
+          margin: 15px 0;
+        }
+
+        .stat-item {
+          padding: 12px 6px;
+          border-radius: 8px;
+        }
+
+        .stat-number {
+          font-size: 1.4rem;
+        }
+
+        .stat-label {
+          font-size: 0.65rem;
+        }
+
+        .features-grid {
+          gap: 10px;
+          margin-bottom: 15px;
+        }
+
+        .feature-item {
+          padding: 12px 15px;
+          border-radius: 6px;
+        }
+
+        .feature-title {
+          font-size: 0.85rem;
+        }
+
+        .feature-desc {
+          font-size: 0.7rem;
+        }
+
+        .additional-features {
+          grid-template-columns: 1fr;
+          gap: 8px;
+        }
+
+        .mini-feature {
+          padding: 10px 8px;
+          font-size: 0.65rem;
+        }
+
+        .circle-1 {
+          width: 150px;
+          height: 150px;
+          top: -75px;
+          right: -75px;
+        }
+
+        .circle-2 {
+          width: 100px;
+          height: 100px;
+          bottom: -50px;
+          left: -50px;
+        }
+
+        .loading-indicator {
+          bottom: 15px;
+          flex-direction: column;
+          gap: 8px;
+          font-size: 0.75rem;
+        }
+
+        .progress-bar {
+          width: 120px;
+        }
+      }
+
+      /* Extra Small Mobile (less than 320px) */
+      @media (max-width: 319px) {
+        .banner-content {
+          width: 100%;
+          padding: 8px 5px;
+          gap: 12px;
+        }
+
+        .main-title {
+          font-size: 1.5rem;
+        }
+
+        .subtitle {
+          font-size: 0.8rem;
+        }
+
+        .stats-grid {
+          grid-template-columns: 1fr 1fr;
+          gap: 6px;
+        }
+
+        .stat-item {
+          padding: 8px 4px;
+        }
+
+        .stat-number {
+          font-size: 1.2rem;
+        }
+
+        .stat-label {
+          font-size: 0.6rem;
+        }
+
+        .feature-item {
+          padding: 10px 12px;
+        }
+
+        .feature-title {
+          font-size: 0.8rem;
+        }
+
+        .feature-desc {
+          font-size: 0.65rem;
+        }
+
+        .mini-feature {
+          padding: 8px 6px;
+          font-size: 0.6rem;
+        }
+      }
+
+      .fullscreen-image.hidden {
+        opacity: 0;
+        visibility: hidden;
+      }
+
+      .fullscreen-image img {
+        max-width: 90%;
+        max-height: 90%;
+        object-fit: contain;
+        border-radius: 10px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+      }
+
+      /* Main content completely hidden during loading */
+      .main-content {
+        display: none;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.5s ease-in, visibility 0.5s ease-in;
+      }
+
+      .main-content.show {
+        display: block;
+        opacity: 1;
+        visibility: visible;
+      }
+
+      /* Banner Styles */
+      .banner {
+        position: relative;
+        width: 100%;
+        height: 100vh;
+      }
+
+      .video-banner {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+      }
+
+      .background-video {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        min-width: 100%;
+        min-height: 100%;
+        width: auto;
+        height: auto;
+        transform: translate(-50%, -50%);
+        z-index: 1;
+      }
+
+      .overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.4);
+        z-index: 2;
+      }
+
+      .content {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        text-align: center;
+        color: white;
+        z-index: 3;
+        padding: 20px;
+      }
+
+      .content h1 {
+        font-size: clamp(2rem, 8vw, 4rem);
+        margin-bottom: 1rem;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+      }
+
+      .content p {
+        font-size: clamp(1rem, 4vw, 1.5rem);
+        text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+      }
+
+      /* Fallback for video not loading */
+      .video-fallback {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        z-index: 0;
+      }
+    </style>
+  </head>
+  <body class="loading">
+    <!-- Fullscreen Banner -->
+    <div class="fullscreen-image" id="fullscreenImage">
+      <div class="decorative-elements">
+        <div class="circle circle-1"></div>
+        <div class="circle circle-2"></div>
+      </div>
+
+      <div class="banner-content">
+        <div class="left-section">
+          <div>
+            <h1 class="main-title">
+              India's <span class="highlight">1st</span> Next-Generation<br />
+              <span class="highlight">Waterproof</span> Building Products
+            </h1>
+            <p class="subtitle">
+              Extra Strong, Extra Waterproof, Extra Lifetime, Extra Guarantee
+              and Extra Benefits than other products
+            </p>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-item">
+              <span class="stat-number">15,000+</span>
+              <div class="stat-label">Completed Projects</div>
+            </div>
+            <div class="stat-item">
+              <span class="stat-number">150+</span>
+              <div class="stat-label">Dallas Wallcare Projects</div>
+            </div>
+            <div class="stat-item">
+              <span class="stat-number">40-60%</span>
+              <div class="stat-label">Cost Savings</div>
+            </div>
+            <div class="stat-item">
+              <span class="stat-number">24/7</span>
+              <div class="stat-label">Technical Support</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="right-section">
+          <div class="features-grid">
+            <div class="feature-item">
+              <div class="feature-title">Lifetime Guarantee Performance</div>
+              <div class="feature-desc">
+                Comprehensive lifetime warranty for complete peace of mind
+              </div>
+            </div>
+            <div class="feature-item">
+              <div class="feature-title">Superior Waterproofing Technology</div>
+              <div class="feature-desc">
+                Prevents dampness, mold, and chemical damage effectively
+              </div>
+            </div>
+            <div class="feature-item">
+              <div class="feature-title">Quality & Durability Satisfaction</div>
+              <div class="feature-desc">
+                ISO 9001:2015 certified processes ensuring superior results
+              </div>
+            </div>
+            <div class="feature-item">
+              <div class="feature-title">Maintenance-Free Results</div>
+              <div class="feature-desc">
+                Zero maintenance required while providing lasting protection
+              </div>
+            </div>
+          </div>
+
+          <div class="additional-features">
+            <div class="mini-feature">Direct Factory Pricing</div>
+            <div class="mini-feature">Scientifically Engineered</div>
+            <div class="mini-feature">Eco-Friendly Production</div>
+            <div class="mini-feature">Continuous Innovation</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="loading-indicator">
+        <span>Loading...</span>
+        <div class="progress-bar">
+          <div class="progress-fill"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Banner Section -->
+    <section class="banner">
+      <section class="video-banner">
+        <div class="video-fallback"></div>
+        <video
+          autoplay
+          muted
+          loop
+          class="background-video"
+          id="backgroundVideo"
+        >
+          <source src="images/banner-video.mp4" type="video/mp4" />
+          Your browser does not support HTML5 video.
+        </video>
+        <div class="overlay"></div>
+        <div class="content">
+          <h1>MACKADO</h1>
+          <p>The Building Expert</p>
+        </div>
+      </section>
+    </section>
+
+    <script>
+        // Hide the fullscreen image after 2 seconds
+        setTimeout(function() {
+            const fullscreenImage = document.getElementById('fullscreenImage');
+            const mainContent = document.getElementById('mainContent');
+            const body = document.body;
+            
+            // Hide fullscreen image
+            fullscreenImage.classList.add('hidden');
+            
+            // Show main content if it exists
+            if (mainContent) {
+                mainContent.classList.add('show');
+            }
+            
+            // Remove loading class from body
+            body.classList.remove('loading');
+        }, 3000); // 3000 milliseconds = 3 seconds
+
+        // Optional: Click to skip loading
+        document.getElementById('fullscreenImage').addEventListener('click', function() {
+            const fullscreenImage = document.getElementById('fullscreenImage');
+            const mainContent = document.getElementById('mainContent');
+            const body = document.body;
+            
+            fullscreenImage.classList.add('hidden');
+            if (mainContent) {
+                mainContent.classList.add('show');
+            }
+            body.classList.remove('loading');
+        });
+    </script>
+  </body>
+</html>
